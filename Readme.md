@@ -6,7 +6,7 @@
 
 - **5011** — webrtc_answer
 
-- **5012** — ice_candidate All events MUST be signed by the sender’s Nostr key. All signaling data SHOULD be NIP-04 or NIP-44 encrypted between peers.
+- **5012** — ice_candidate All events MUST be signed by the sender’s Nostr key.
 
 ## Event Structure
 
@@ -20,7 +20,7 @@
 --- ## Tags per Kind ### 5010 — WebRTC Offer
 ["p", "<receiver_pubkey>"]
 ["session", "<random_session_id>"]
-["sdp", "<base64_or_plain_sdp>"]
+["sdp", "<base64_sdp>"]
 ```
 
 ### 5011 — WebRTC Answer
@@ -29,7 +29,7 @@
 ["p", "<receiver_pubkey>"]
 ["session", "<same_session_id>"]
 ["ref", "<offer_event_id>"]
-["sdp", "<base64_or_plain_sdp>"]
+["sdp", "<base64_sdp>"]
 ```
 
 ### 5012 — ICE Candidate
@@ -38,7 +38,7 @@
 ["p", "<receiver_pubkey>"]
 ["session", "<same_session_id>"]
 ["ref", "<offer_event_id>"]
-["candidate", "<base64_or_plain_candidate>"]
+["candidate", "<base64_candidate>"]
 ```
 
 ## Flow Summary
@@ -51,23 +51,28 @@
 
 4.  Once ICE completes → WebRTC DataChannel established
 
-# Spec: Nostr-Powered P2P File Sharing (Demo Version)
+# Spec: Nostr-Powered P2P File Sharing
 
 ## 1️⃣ Overview
 
-Users can expose selected files from their browser. Anyone can discover the files and request them. File transfer happens via WebRTC DataChannel. File lists are replaceable events — users can update/remove files.
+Users can expose selected files from their machine. Anyone can discover the files and request them. File transfer happens via WebRTC DataChannel. File lists are replaceable events — users can update/remove files.
 
 ## Event Types
 
-A. File List Event
+### File List Event
+
 Kind: 10020
 Purpose: announce files a user is sharing (replaceable)
 
 Structure:
 
 ```json
-{ "kind": 10020, "pubkey": "<peer-pubkey>", "created_at": <unix-timestamp>, "tags": [ ["file", "<public-filename>", "<optional-metadata-json>"], ... ], "content": "", // optional extra metadata or description
-"id": "<event-id>", "sig": "<signature>" }
+{
+  "kind": 10020,
+  "pubkey": "<peer-pubkey>", "created_at": <unix-timestamp>, "tags": [ ["file", "<public-filename>", "<optional-metadata-json>"], ... ], "content": "", // optional extra metadata or description
+  "id": "<event-id>", "sig":
+  "<signature>"
+}
 ```
 
 Example tags:
@@ -79,17 +84,10 @@ Example tags:
 ]
 ```
 
-## WebRTC Signaling Events Offer:
+### WebRTC Signaling Events Offer:
 
 kind 5010 Answer: kind 5011 ICE candidate: kind 5012 Tags:
 
-Tag Description
-
-```json
-["p", "<peer-pubkey>"] target peer ["session", "<session-id>"] session identifier ["sdp", "<base64-or-json-sdp>"] SDP (offer/answer) ["candidate", "<base64-or-json-candidate>"]
-```
-
-// ICE candidate
 
 ## Flow
 
